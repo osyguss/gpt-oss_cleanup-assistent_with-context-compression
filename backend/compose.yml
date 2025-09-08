@@ -1,0 +1,32 @@
+name: demosuite
+services:
+  gpt-oss-agent:
+    container_name: gpt-oss-agent
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - PACKAGE_ACCESS_TOKEN=${PACKAGE_ACCESS_TOKEN}
+        - https_proxy=${https_proxy}
+        - http_proxy=${http_proxy}
+        - no_proxy=${no_proxy}
+    ports:
+      - "10060:80"
+    environment:
+      - PACKAGE_ACCESS_TOKEN=${PACKAGE_ACCESS_TOKEN}
+      - OLLAMA_INF=${OLLAMA_INF:-http://host.docker.internal:11434}
+      - PYTHONPATH=/app/src
+      - HTTP_PROXY=http://webproxy.fis-asp.de:8080
+      - HTTPS_PROXY=http://webproxy.fis-asp.de:8080
+    networks:
+      - internal_network_dev
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  internal_network_dev:
+    external: true
