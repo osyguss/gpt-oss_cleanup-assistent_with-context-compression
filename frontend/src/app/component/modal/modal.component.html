@@ -1,0 +1,11 @@
+<div  *ngIf="isOpen" (click)="closeModals()" class="overlay">
+  <!-- inner Box -->
+  <div class="modal-container">
+    <mat-card class="card mat-elevation-z8">
+      <button mat-icon-button class="close-button" (click)="closeModals()">
+        <mat-icon>close</mat-icon>
+      </button>
+      <ng-content></ng-content>
+    </mat-card>
+  </div>
+</div>

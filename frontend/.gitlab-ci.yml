@@ -1,0 +1,168 @@
+
+
+stages:
+  - test
+  - dependency-track
+  - build
+  - release
+  - trigger-deploy
+
+variables:
+  # Configure these variables in GitLab Settings > CI/CD > Variables
+  CONTAINER_IMAGE_NAME: "${CI_REGISTRY_IMAGE}"
+  HTTP_PROXY: http://webproxy.fis-gmbh.de:8080
+  HTTPS_PROXY: http://webproxy.fis-gmbh.de:8080
+  NO_PROXY: code.fis-gmbh.de
+  KANIKO_CONFIG: "{\"auths\":{\"${CI_REGISTRY}\":{\"username\":\"${CI_REGISTRY_USER}\",\"password\":\"${CI_REGISTRY_PASSWORD}\"}}}"
+  GITLAB_RUNNER_TAG: aspai041-docker
+  SERVICE_NAME: "demosuite_frontend"
+
+# Proxy Template
+.proxy_template: &proxy_template
+  - export HTTP_PROXY=${HTTP_PROXY}
+  - export HTTPS_PROXY=${HTTPS_PROXY}
+  - export NO_PROXY=${NO_PROXY}
+  - export http_proxy=${HTTP_PROXY}
+  - export https_proxy=${HTTPS_PROXY}
+  - export no_proxy=${NO_PROXY}
+
+
+# Build Script Template
+.script_template: &script_template
+  # Create the authentication config for the registry
+  - mkdir -p /kaniko/.docker
+  - echo "${KANIKO_CONFIG}" > /kaniko/.docker/config.json
+    # Build and Push the Image
+  - if [ "$CI_COMMIT_BRANCH" == "develop" ]; then export ENVIRONMENT=dev; fi
+  - if [ "$CI_COMMIT_BRANCH" == "main" ]; then export ENVIRONMENT=prod; fi
+  - |
+    /kaniko/executor \
+      --context "${CI_PROJECT_DIR}" \
+      --build-arg http_proxy=$http_proxy \
+      --build-arg https_proxy=$https_proxy \
+      --build-arg no_proxy=$no_proxy \
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile" \
+      --destination "${CONTAINER_IMAGE_NAME}:${TAG}" \
+      --cleanup \
+      --build-arg CONTAINER_ACCESS_TOKEN=$CONTAINER_ACCESS_TOKEN \
+      --build-arg PACKAGE_ACCESS_TOKEN=${PACKAGE_ACCESS_TOKEN} \
+      --build-arg ENVIRONMENT=${ENVIRONMENT} 
+
+# Build Job Template
+.kaniko_build_template:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  tags:
+    - "${GITLAB_RUNNER_TAG}"
+  before_script: *proxy_template
+  script: *script_template
+
+####################################################
+
+test:
+  stage: test
+  image: python:3.12
+  tags:
+    - "${GITLAB_RUNNER_TAG}"
+  before_script: *proxy_template
+  script:
+    - echo "Testing Stage, not yet implemented."
+
+dependency-track:
+  stage: dependency-track
+  image: python:3.9
+  only:
+    - develop
+    - main
+    - tags
+  tags:
+    - "${GITLAB_RUNNER_TAG}"
+  before_script: *proxy_template
+  script:
+    - export no_proxy="$DEPENDENCY_TRACK_HOSTNAME"
+    - nc -zv 172.30.2.153 443 || echo "Port 443 nicht erreichbar"
+    - curl --cacert <(echo "$DEPENDENCY_TRACK_ROOT_CA") -s https://$DEPENDENCY_TRACK_HOSTNAME/v2/dependency-track.sh |
+      bash -s -- "$DEPENDENCY_TRACK_PROJECT_TYPE" "$DEPENDENCY_TRACK_CUSTOMER" "$DEPENDENCY_TRACK_RESPONSIBLE_DEPARTMENT" "$DEPENDENCY_TRACK_CONTACT_FIS" "$DEPENDENCY_TRACK_CONTACT_CUSTOMER"
+
+# Test Build
+test_build:
+  extends: .kaniko_build_template
+  variables:
+    TAG: "test-$CI_COMMIT_REF_SLUG"
+  rules:
+  - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
+    when: never
+  - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+    when: never
+  - if: $CI_COMMIT_TAG
+    when: never
+  - when: manual
+
+# Develop Build
+develop_build:
+  extends: .kaniko_build_template
+  variables:
+    TAG: develop
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event")
+    - if: $CI_COMMIT_BRANCH == "develop" && $CI_PIPELINE_SOURCE == "schedule"
+
+trigger-dev-deploy:
+  stage: trigger-deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+  trigger:
+    project: fis-gruppe/intern/ai-solutions/ai-apps/demosuite/deployment
+    branch: develop
+  variables:
+    TRIGGERED_BY: $SERVICE_NAME
+    IMAGE_TAG: $CI_COMMIT_SHA
+
+# Release Pipeline
+release_build:
+  extends: .kaniko_build_template
+  variables:
+    TAG: "${CI_COMMIT_TAG}"
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"
+
+latest_build:
+  extends: .kaniko_build_template
+  variables:
+    TAG: "latest"
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "schedule"
+
+create_release:
+  stage: release
+  image: curlimages/curl:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  needs:
+    - latest_build
+  tags:
+    - "${GITLAB_RUNNER_TAG}"
+  script:
+    # Create GitLab release
+    - |
+      curl --header "PRIVATE-TOKEN: ${GITLAB_API_TOKEN}" \
+           --data "{\"name\": \"Release ${CI_COMMIT_TAG}\", \"tag_name\": \"${CI_COMMIT_TAG}\"}" \
+           --header "Content-Type: application/json" \
+           "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases"
+
+trigger-prod-deploy:
+  stage: trigger-deploy
+  needs:
+    - create_release
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+  trigger:
+    project: fis-gruppe/intern/ai-solutions/ai-apps/demosuite/deployment
+    branch: "main"
+  variables:
+    TRIGGERED_BY: $SERVICE_NAME
+    IMAGE_TAG: $CI_COMMIT_TAG

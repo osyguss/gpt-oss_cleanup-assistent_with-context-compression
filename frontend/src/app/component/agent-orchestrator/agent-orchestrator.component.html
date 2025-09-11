@@ -1,0 +1,89 @@
+<div class="analyzer-box">
+
+  <div class="main-content">
+    <app-conversation-sidebar></app-conversation-sidebar>
+    
+    <div class="chat-container">
+    <div class="chat-history" #chatContainer>
+      <!-- Welcome message displayed only when chat is empty -->
+      <app-chat-message 
+        *ngIf="welcomeMessage && isCurrentConversationEmpty" 
+        [message]="welcomeMessage"
+        [allowToolControl]="allowToolControl">
+      </app-chat-message>
+      
+      <!-- Conversation history -->
+      <app-chat-message 
+        *ngFor="let message of chatHistory" 
+        [message]="message"
+        [allowToolControl]="allowToolControl">
+      </app-chat-message>
+      
+      <div *ngIf="isLoading" class="loading-message">
+        <div class="loading-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span>Agent Denkt...</span>
+      </div>
+    </div>
+
+    <div class="chat-input-container">
+      <mat-form-field class="chat-input" appearance="outline">
+        <mat-label>Ask your question...</mat-label>
+        <input matInput 
+               [(ngModel)]="currentQuestion" 
+               (keyup.enter)="sendMessage()"
+               [disabled]="isLoading"
+               placeholder="e.g., Wie sind die Auftragsdaten für Swen?">
+      </mat-form-field>
+      
+      <div class="chat-actions">
+        <div class="left-actions">
+          <button mat-icon-button 
+                  class="settings-btn"
+                  *ngIf="allowToolControl"
+                  (click)="openToolSettingsModal()"
+                  matTooltip="Tool Settings">
+            <mat-icon>settings</mat-icon>
+          </button>
+        </div>
+        
+        <div class="action-buttons">
+          <button mat-flat-button 
+                  class="base-btn"
+                  (click)="sendMessage()" 
+                  [disabled]="!currentQuestion.trim() || isLoading">
+            Send
+          </button>
+          
+          <button mat-flat-button 
+                  class="base-btn"
+                  (click)="startNewConversation()"
+                  [disabled]="isCurrentConversationEmpty">
+            Start New Conversation
+          </button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tool Settings Modal -->
+<app-right-flyout [id]="'tool-settings-modal'">
+  <div class="modal-content">
+    <h3>Tool Settings</h3>
+    <p>Select which tools are allowed for agent requests:</p>
+    <div class="tool-list">
+      <div *ngFor="let tool of availableTools" class="tool-item">
+        <mat-checkbox 
+          [checked]="isToolSelected(tool)"
+          (change)="onToolSelectionChange(tool, $event.checked)">
+          {{ tool }}
+        </mat-checkbox>
+      </div>
+    </div>
+  </div>
+</app-right-flyout>

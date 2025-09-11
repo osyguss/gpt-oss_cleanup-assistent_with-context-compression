@@ -1,0 +1,39 @@
+
+
+  <div class="menu-container" *ngIf="navState$ | async as navState">
+
+    <div class="menu-item home-icon" routerLink="/demo-suite">
+      <mat-icon fontIcon="home"></mat-icon>
+      <div class="icon-txt">
+        Home
+      </div>
+    </div>
+
+    <ng-container *ngIf="jobType$ | async as jobType">
+    <div class="menu-item" *ngIf="navState === NavigationState.PdfAnalyzer" routerLink="/pdf-analyzer/extractor" [ngClass]="{ 'active': jobType == JobType.Extraction }">
+      <mat-icon fontIcon="file_upload"></mat-icon>
+      <div class="icon-txt">
+        Extraction
+      </div>
+    </div>
+
+    <div class="menu-item" *ngIf="navState === NavigationState.PdfAnalyzer" routerLink="/pdf-analyzer/summary" [ngClass]="{ 'active': jobType == JobType.Summary }">
+      <mat-icon fontIcon="access_time"></mat-icon>
+      <div class="icon-txt">
+        Summary
+      </div>
+    </div>
+
+
+    <div class="menu-item" *ngIf="navState === NavigationState.CategoryMaper" routerLink="/category-maper/map_category" [ngClass]="{ 'active': jobType == JobType.MapCategory }">
+      <mat-icon fontIcon="transform"></mat-icon>
+      <div class="icon-txt">
+        Map <br> Category
+      </div>
+    </div>
+
+    </ng-container>
+
+  </div>
+
+

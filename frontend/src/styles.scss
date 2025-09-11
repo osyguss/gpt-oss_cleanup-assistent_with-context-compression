@@ -1,0 +1,49 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import "sytle-vars";
+
+.spacer {
+  height: 20px;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  text-align: center;
+  width: 100%;
+}
+
+.fab {
+  background-color: #005CBB !important;
+  color: white !important;
+}
+
+.base-btn{
+  background-color: $bg-color-button !important;
+  color: $color-button;
+}
+
+.base-btn:disabled{
+  background-color: $bg-color-disabled-button !important;
+
+  color: $color-button;
+}
+
+
+html, body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Roboto;
+  color: $color-active-txt
+}
+

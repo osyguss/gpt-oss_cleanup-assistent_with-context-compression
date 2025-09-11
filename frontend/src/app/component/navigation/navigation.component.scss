@@ -1,0 +1,52 @@
+@import "../../../sytle-vars";
+
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 80px;
+  height: 100vh;
+  background-color: #f0f0f0;
+  z-index: 1000;
+}
+
+.menu-container{
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: $bg-color-component;
+}
+
+.home-icon{
+  margin-top: 56px;
+  margin-bottom: 40px;
+  width: 80px;
+}
+
+.menu-item{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 80px;
+  align-items: center;
+  cursor: pointer;
+
+  mat-icon{
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .icon-txt{
+    margin-top: 5px;
+    font-weight: 500;
+    font-size: $size-txt-medium;
+    color: $color-inactive-txt;
+    text-align: center;
+  }
+}
+
+
+.active{
+  background-color: $bg-color-component-dark;
+}

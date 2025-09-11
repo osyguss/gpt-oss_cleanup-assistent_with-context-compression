@@ -1,0 +1,125 @@
+<div class="message" 
+     [ngClass]="{
+       'user-message': message.type === 'user', 
+       'agent-message': message.type === 'agent' || message.type === 'welcome'
+     }">
+  <div class="message-content">
+    <!-- Think content with tool calls (if think content exists) -->
+    <div *ngIf="message.thinkContent" class="think-content">
+      <div class="think-label">Thinking process:</div>
+      <div class="think-text">{{ message.thinkContent }}</div>
+      
+      <!-- Tool calls row -->
+      <div *ngIf="message.usageMetadata?.tool_calls?.length" class="button-row inline-row">
+        <div class="button-row-title">Tool calls</div>
+        <div class="button-group">
+          <button 
+            *ngFor="let toolCall of message.usageMetadata?.tool_calls; let i = index"
+            class="tool-call-btn"
+            (click)="openToolCallModal(i)">
+            {{ toolCall.name }}
+          </button>
+        </div>
+      </div>
+      
+      <!-- Metrics and Allowed Tools row -->
+      <div *ngIf="message.usageMetadata" class="button-row">
+        <button class="metrics-btn" (click)="openMetricsModal()">Metrics</button>
+        <button *ngIf="message.allowedTools?.length && allowToolControl" class="allowed-tools-btn" (click)="openAllowedToolsModal()">Allowed Tools</button>
+      </div>
+    </div>
+    
+    <!-- Tool calls section without think content (grey box styling) -->
+    <div *ngIf="!message.thinkContent && (message.usageMetadata?.tool_calls?.length || message.usageMetadata)" class="think-content">
+      <!-- Tool calls row -->
+      <div *ngIf="message.usageMetadata?.tool_calls?.length" class="button-row inline-row">
+        <div class="button-row-title">Tool calls</div>
+        <div class="button-group">
+          <button 
+            *ngFor="let toolCall of message.usageMetadata?.tool_calls; let i = index"
+            class="tool-call-btn"
+            (click)="openToolCallModal(i)">
+            {{ toolCall.name }}
+          </button>
+        </div>
+      </div>
+      
+      <!-- Metrics and Allowed Tools row -->
+      <div *ngIf="message.usageMetadata" class="button-row">
+        <button class="metrics-btn" (click)="openMetricsModal()">Metrics</button>
+        <button *ngIf="message.allowedTools?.length && allowToolControl" class="allowed-tools-btn" (click)="openAllowedToolsModal()">Allowed Tools</button>
+      </div>
+    </div>
+    
+    <!-- Main message content -->
+    <div class="message-text" [innerHTML]="formattedMessage"></div>
+    
+    <div class="message-timestamp">{{ message.timestamp | date:'short' }}</div>
+  </div>
+</div>
+
+<!-- Tool Call Modal -->
+<app-right-flyout [id]="'tool-call-modal'">
+  <div class="modal-content" *ngIf="selectedToolCall">
+    <h3>Tool Call: {{ selectedToolCall.name }}</h3>
+    <div class="tool-call-details">
+      <div class="detail-section">
+        <h4>Parameters:</h4>
+        <pre class="json-code"><code [innerHTML]="formatJson(selectedToolCall.parameters)"></code></pre>
+      </div>
+      <div class="detail-section">
+        <h4>Result:</h4>
+        <pre class="json-code"><code [innerHTML]="formatJson(selectedToolCall.result)"></code></pre>
+      </div>
+      <div class="detail-section" *ngIf="selectedToolCall.error">
+        <h4>Error:</h4>
+        <pre class="error">{{ selectedToolCall.error }}</pre>
+      </div>
+    </div>
+  </div>
+</app-right-flyout>
+
+<!-- Metrics Modal -->
+<app-right-flyout [id]="'metrics-modal'">
+  <div class="modal-content" *ngIf="message.usageMetadata">
+    <h3>Usage Metrics</h3>
+    <div class="metrics-grid">
+      <div class="metric-item">
+        <span class="metric-label">Input Tokens:</span>
+        <span class="metric-value">{{ message.usageMetadata.input_tokens }}</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Output Tokens:</span>
+        <span class="metric-value">{{ message.usageMetadata.output_tokens }}</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Total Tokens:</span>
+        <span class="metric-value">{{ message.usageMetadata.total_tokens }}</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Iterations:</span>
+        <span class="metric-value">{{ message.usageMetadata.iterations_count }}</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Time to First Token:</span>
+        <span class="metric-value">{{ message.usageMetadata.ttft }}ms</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Tool Calls:</span>
+        <span class="metric-value">{{ message.usageMetadata.tool_calls?.length || 0 }}</span>
+      </div>
+    </div>
+  </div>
+</app-right-flyout>
+
+<!-- Allowed Tools Modal -->
+<app-right-flyout [id]="'allowed-tools-modal'">
+  <div class="modal-content" *ngIf="message.allowedTools?.length">
+    <h3>Allowed Tools</h3>
+    <div class="allowed-tools-list">
+      <div *ngFor="let tool of message.allowedTools" class="tool-item">
+        <span class="tool-name">{{ tool }}</span>
+      </div>
+    </div>
+  </div>
+</app-right-flyout>

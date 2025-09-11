@@ -1,0 +1,13 @@
+.page {
+  margin-left: 80px;        /* Account for fixed navigation width */
+  width: calc(100% - 80px); /* Use remaining width after navigation */
+  background-color: #ffffff; /* Optional: background color for visibility */
+  display: flex;            /* Optional: flex for page layout */
+  flex-direction: column;   /* Optional: arrange child elements in a column */
+  min-height: 100vh;        /* Ensure full viewport height minimum */
+}
+
+.content-page {
+  padding: 24px 24px 0 24px;
+}
+

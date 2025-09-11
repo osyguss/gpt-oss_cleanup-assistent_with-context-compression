@@ -1,0 +1,45 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# compiled output
+/dist
+/tmp
+/out-tsc
+/build
+
+# Angular specific files
+.angular
+.angular/cache
+
+# Private environment files
+# /src/environments/*.ts
+# !src/environments/environment.prod.ts
+
+# Generated files
+/.sass-cache
+/connect.lock
+/coverage
+/npm-debug.log*
+/yarn-debug.log*
+/yarn-error.log*
+/package-lock.json
+/yarn.lock
+/pnpm-lock.yaml
+
+# IDEs and editors
+/.idea
+/.vscode
+/*.suo
+/*.ntvs*
+*.njsproj
+*.sln
+*.sw*
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL

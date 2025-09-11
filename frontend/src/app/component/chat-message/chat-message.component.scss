@@ -1,0 +1,201 @@
+@import "../../../sytle-vars";
+
+.message {
+  margin-bottom: 16px;
+  display: flex;
+
+  &.user-message {
+    justify-content: flex-end;
+
+    .message-content {
+      background: $bg-color-button;
+      color: $color-button;
+      border-radius: 18px 18px 4px 18px;
+    }
+  }
+
+  &.agent-message {
+    justify-content: flex-start;
+
+    .message-content {
+      background: white;
+      color: $color-active-txt;
+      border-radius: 18px 18px 18px 4px;
+      border: 1px solid $bg-color-outline;
+    }
+  }
+}
+
+.message-content {
+  max-width: 70%;
+  padding: 12px 16px;
+
+  .message-text {
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .message-timestamp {
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  // Usage info removed from main display
+
+  .think-content {
+    background: rgba(0, 0, 0, 0.05);
+    border-left: 3px solid #ccc;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+
+    .think-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #666;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .think-text {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.4;
+      font-style: italic;
+      white-space: pre-wrap;
+    }
+
+    .button-row {
+      margin-top: 12px;
+
+      .button-row-title {
+        font-size: 10px;
+        font-weight: bold;
+        color: #666;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .tool-call-btn,
+      .metrics-btn,
+      .allowed-tools-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+        background: #f0f0f0;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #555;
+        transition: all 0.2s ease;
+        margin-right: 6px;
+
+        &:hover {
+          background: #e0e0e0;
+          border-color: #ccc;
+        }
+      }
+      
+      &:not(.inline-row) {
+        display: flex;
+        gap: 6px;
+      }
+    }
+  }
+}
+
+.tool-call-details {
+  .detail-section {
+    max-width: 50vw;
+    
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+      
+      &.json-code {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 16px;
+        font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        font-size: 13px;
+        line-height: 1.4;
+        
+        code {
+          background: none;
+          padding: 0;
+          border: none;
+          font-size: inherit;
+          
+          .json-key {
+            color: #0969da;
+            font-weight: 600;
+          }
+          
+          .json-string {
+            color: #0a3069;
+          }
+          
+          .json-number {
+            color: #0550ae;
+          }
+          
+          .json-boolean {
+            color: #8250df;
+            font-weight: 600;
+          }
+          
+          .json-null {
+            color: #6f7681;
+            font-style: italic;
+          }
+          
+          .json-bracket {
+            color: #24292f;
+            font-weight: bold;
+          }
+        }
+      }
+    }
+  }
+}
+
+.metrics-grid {
+  background-color: white;
+  padding: 15px;
+}
+
+.allowed-tools-list {
+  background-color: white;
+  padding: 15px;
+  
+  .tool-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    .tool-name {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 13px;
+      color: $color-active-txt;
+      background: #f8f9fa;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #e9ecef;
+    }
+  }
+}

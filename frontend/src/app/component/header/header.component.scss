@@ -1,0 +1,22 @@
+@import "../../../sytle-vars";
+
+header{
+  background-color: $bg-color-component;
+  height: 116px;
+  padding-left: 24px;
+  padding-right: 24px;
+
+  .top-bar{
+    height: 56px;
+    padding-top: 12px;
+    mat-icon{
+      font-size: 30px;
+    }
+  }
+
+  .titel{
+    font-size: $size-txt-headline-small;
+    line-height: $line-height-headline-small;
+    text-align: left;
+  }
+}

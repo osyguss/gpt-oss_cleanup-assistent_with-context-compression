@@ -1,0 +1,48 @@
+@import "../../../sytle-vars";
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0);
+  z-index: 999;
+  display: flex;
+  justify-content: flex-end;
+  scroll-behavior: unset;
+  pointer-events: none;
+  transition: background 0.5s ease-in-out;
+
+  &.visible {
+    background: rgba(0, 0, 0, 0.5);
+    pointer-events: all;
+  }
+}
+
+.modal-container {
+  position: relative;
+  z-index: 1000;
+  display: flex;
+}
+
+.card {
+  min-height: 100vh;
+  right: 0;
+  padding: 40px;
+  background-color: $bg-color-component-dark;
+  min-width: 30vw;
+  overflow: scroll;
+  transform: translateX(100%);
+  transition: transform 0.5s ease-in-out;
+
+  &.visible {
+    transform: translateX(0);
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}

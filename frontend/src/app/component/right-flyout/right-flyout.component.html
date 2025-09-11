@@ -1,0 +1,11 @@
+<div [class.visible]="isOpen" class="overlay" (click)="closeModals()">
+  <!-- inner Box -->
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <mat-card [class.visible]="isOpen" class="card mat-elevation-z8">
+      <button mat-icon-button class="close-button" (click)="closeModals()">
+        <mat-icon>close</mat-icon>
+      </button>
+      <ng-content></ng-content>
+    </mat-card>
+  </div>
+</div>

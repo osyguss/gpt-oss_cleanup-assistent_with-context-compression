@@ -1,0 +1,40 @@
+<div class="conversation-sidebar" [ngClass]="{'collapsed': isCollapsed}">
+  <!-- Toggle Button -->
+  <button class="toggle-btn" 
+          mat-icon-button 
+          (click)="toggleSidebar()"
+          [matTooltip]="isCollapsed ? 'Expand conversations' : 'Collapse conversations'">
+    <mat-icon>{{ isCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+  </button>
+
+  <!-- Sidebar Content -->
+  <div class="sidebar-content" *ngIf="!isCollapsed">
+    <div class="sidebar-header">
+      <h3>Conversations</h3>
+    </div>
+
+    <div class="conversations-list">
+      <div *ngFor="let conversation of conversations" 
+           class="conversation-wrapper"
+           [ngClass]="{'active': conversation.id === activeConversationId}">
+        
+        <div class="conversation-row">
+          <button mat-button
+                  class="conversation-btn"
+                  (click)="selectConversation(conversation.id)">
+            <div class="conversation-title">{{ conversation.title }}</div>
+          </button>
+          
+          <button mat-icon-button 
+                  class="delete-btn"
+                  (click)="deleteConversation(conversation.id, $event)"
+                  matTooltip="Delete conversation">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+        
+        <div class="conversation-date">{{ conversation.updatedAt | date:'short' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
